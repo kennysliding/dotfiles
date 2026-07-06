@@ -1,5 +1,9 @@
 # ~/dotfiles/Brewfile
 
+# Custom Taps
+tap "neologism-research/tap"
+tap "AnInsomniacy/motrix-next"
+
 # Core Modern Tooling
 brew "stow"
 brew "starship"
@@ -15,7 +19,14 @@ brew "lazygit"
 brew "yazi"
 brew "zellij"
 brew "age"
+brew "git-reset-changes"
+brew "vnstat"
+brew "rclone"
+brew "f1bonacc1/tap/process-compose"
 
 # Casks
 cask "ghostty"
 cask "karabiner-elements"
+cask "netbirdio/tap/netbird-ui"
+cask "motrix-next"
+cask "kando"
