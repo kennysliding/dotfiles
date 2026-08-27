@@ -10,9 +10,10 @@ Library/Application Support/kando/SingletonLock
 Library/Application Support/kando/SingletonSocket
 Library/Application Support/kando/session/**
 Library/Application Support/kando/icon-themes/**
-Library/Application Support/kando/sound-themes/**
+Library/Application Support/kando/sound-themes/\*\*
 
 # Note: menu-themes/ is intentionally NOT ignored — user-installed Kando themes are tracked.
 
 # macOS Finder metadata
-**/.DS_Store
+
+\*\*/.DS_Store

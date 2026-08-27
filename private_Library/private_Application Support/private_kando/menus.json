@@ -21,8 +21,8 @@
                   "command": "open -a Slack"
                 },
                 "name": "Slack",
-                "icon": "slack",
-                "iconTheme": "simple-icons",
+                "icon": "Slack",
+                "iconTheme": "system",
                 "quickSelectKey": "S"
               },
               {
@@ -78,22 +78,42 @@
               {
                 "type": "command",
                 "data": {
-                  "command": "open -a Raycast"
+                  "command": "open -a OrbStack"
                 },
-                "name": "Raycast",
-                "icon": "raycast",
-                "iconTheme": "simple-icons",
-                "quickSelectKey": "R"
+                "name": "OrbStack",
+                "icon": "inventory_2",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "B"
               },
               {
                 "type": "command",
                 "data": {
-                  "command": "open -a Cursor"
+                  "command": "open -a KafkIO"
                 },
-                "name": "Cursor",
-                "icon": "ads_click",
+                "name": "KafkIO",
+                "icon": "stream",
                 "iconTheme": "material-symbols-rounded",
-                "quickSelectKey": "C"
+                "quickSelectKey": "K"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "open -a Freelens"
+                },
+                "name": "Freelens",
+                "icon": "dashboard",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "F"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "open -a Todoist"
+                },
+                "name": "Todoist",
+                "icon": "todoist",
+                "iconTheme": "simple-icons",
+                "quickSelectKey": "D"
               }
             ],
             "angle": 0
@@ -134,6 +154,56 @@
                 "icon": "skip_previous",
                 "iconTheme": "material-symbols-rounded",
                 "quickSelectKey": "P"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "osascript -e 'set volume output volume ((output volume of (get volume settings)) + 10)'"
+                },
+                "name": "Volume Up",
+                "icon": "volume_up",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "U"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "osascript -e 'set volume output volume ((output volume of (get volume settings)) - 10)'"
+                },
+                "name": "Volume Down",
+                "icon": "volume_down",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "D"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "osascript -e 'set volume output muted (not (output muted of (get volume settings)))'"
+                },
+                "name": "Mute / Unmute",
+                "icon": "volume_off",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "M"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "osascript -e 'tell application \"Spotify\" to set shuffling to not shuffling'"
+                },
+                "name": "Shuffle",
+                "icon": "shuffle",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "S"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "osascript -e 'tell application \"Spotify\" to set repeating to not repeating'"
+                },
+                "name": "Repeat",
+                "icon": "repeat",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "R"
               }
             ],
             "angle": 60
@@ -188,6 +258,16 @@
               {
                 "type": "command",
                 "data": {
+                  "command": "open ~/Pictures/screenshots"
+                },
+                "name": "Screenshots",
+                "icon": "screenshot",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "S"
+              },
+              {
+                "type": "command",
+                "data": {
                   "command": "open $HOME"
                 },
                 "name": "Home",
@@ -206,44 +286,124 @@
             "quickSelectKey": "C",
             "children": [
               {
-                "type": "command",
-                "data": {
-                  "command": "open ~/Code"
-                },
-                "name": "Work (Finder)",
-                "icon": "folder_open",
+                "type": "submenu",
+                "name": "kennysliding",
+                "icon": "person",
                 "iconTheme": "material-symbols-rounded",
-                "quickSelectKey": "W"
+                "quickSelectKey": "K",
+                "children": [
+                  {
+                    "type": "command",
+                    "data": {
+                      "command": "open -a \"Visual Studio Code\" ~/Untitled/kennysliding/kennysliding.com"
+                    },
+                    "name": "kennysliding.com",
+                    "icon": "code",
+                    "iconTheme": "material-symbols-rounded",
+                    "quickSelectKey": "K"
+                  },
+                  {
+                    "type": "command",
+                    "data": {
+                      "command": "open -a \"Visual Studio Code\" ~/Untitled/kennysliding/aion-dapp"
+                    },
+                    "name": "aion-dapp",
+                    "icon": "code",
+                    "iconTheme": "material-symbols-rounded",
+                    "quickSelectKey": "A"
+                  },
+                  {
+                    "type": "command",
+                    "data": {
+                      "command": "open -a \"Visual Studio Code\" ~/Untitled/kennysliding/aion-be"
+                    },
+                    "name": "aion-be",
+                    "icon": "code",
+                    "iconTheme": "material-symbols-rounded",
+                    "quickSelectKey": "B"
+                  },
+                  {
+                    "type": "command",
+                    "data": {
+                      "command": "open -a \"Visual Studio Code\" ~/Untitled/kennysliding/hey"
+                    },
+                    "name": "hey",
+                    "icon": "code",
+                    "iconTheme": "material-symbols-rounded",
+                    "quickSelectKey": "H"
+                  },
+                  {
+                    "type": "command",
+                    "data": {
+                      "command": "open -a \"Visual Studio Code\" ~/Untitled/kennysliding/obsidian-vaults"
+                    },
+                    "name": "obsidian-vaults",
+                    "icon": "code",
+                    "iconTheme": "material-symbols-rounded",
+                    "quickSelectKey": "O"
+                  }
+                ],
+                "angle": 0
               },
               {
-                "type": "command",
-                "data": {
-                  "command": "open -a \"Visual Studio Code\" ~/Code"
-                },
-                "name": "Work (VS Code)",
-                "icon": "code",
+                "type": "submenu",
+                "name": "premialab",
+                "icon": "work",
                 "iconTheme": "material-symbols-rounded",
-                "quickSelectKey": "V"
-              },
-              {
-                "type": "command",
-                "data": {
-                  "command": "open ~/Untitled/kennysliding"
-                },
-                "name": "Personal (Finder)",
-                "icon": "folder_open",
-                "iconTheme": "material-symbols-rounded",
-                "quickSelectKey": "P"
-              },
-              {
-                "type": "command",
-                "data": {
-                  "command": "open -a \"Visual Studio Code\" ~/Untitled/kennysliding"
-                },
-                "name": "Personal (VS Code)",
-                "icon": "code",
-                "iconTheme": "material-symbols-rounded",
-                "quickSelectKey": "O"
+                "quickSelectKey": "P",
+                "children": [
+                  {
+                    "type": "command",
+                    "data": {
+                      "command": "open -a \"Visual Studio Code\" ~/Code/api-premialab"
+                    },
+                    "name": "api-premialab",
+                    "icon": "code",
+                    "iconTheme": "material-symbols-rounded",
+                    "quickSelectKey": "A"
+                  },
+                  {
+                    "type": "command",
+                    "data": {
+                      "command": "open -a \"Visual Studio Code\" ~/Code/spa-premialab"
+                    },
+                    "name": "spa-premialab",
+                    "icon": "code",
+                    "iconTheme": "material-symbols-rounded",
+                    "quickSelectKey": "S"
+                  },
+                  {
+                    "type": "command",
+                    "data": {
+                      "command": "open -a \"Visual Studio Code\" ~/Code/premialab-python"
+                    },
+                    "name": "premialab-python",
+                    "icon": "code",
+                    "iconTheme": "material-symbols-rounded",
+                    "quickSelectKey": "P"
+                  },
+                  {
+                    "type": "command",
+                    "data": {
+                      "command": "open -a \"Visual Studio Code\" ~/Code/premialab-airflow"
+                    },
+                    "name": "premialab-airflow",
+                    "icon": "code",
+                    "iconTheme": "material-symbols-rounded",
+                    "quickSelectKey": "F"
+                  },
+                  {
+                    "type": "command",
+                    "data": {
+                      "command": "open -a \"Visual Studio Code\" ~/Code/data-pipeline-ts"
+                    },
+                    "name": "data-pipeline-ts",
+                    "icon": "code",
+                    "iconTheme": "material-symbols-rounded",
+                    "quickSelectKey": "D"
+                  }
+                ],
+                "angle": 180
               }
             ],
             "angle": 180
@@ -254,38 +414,7 @@
             "icon": "settings_applications",
             "iconTheme": "material-symbols-rounded",
             "quickSelectKey": "D",
-            "children": [
-              {
-                "type": "command",
-                "data": {
-                  "command": "open -a \"Visual Studio Code\" ~/.local/share/chezmoi"
-                },
-                "name": "Dotfiles",
-                "icon": "settings_applications",
-                "iconTheme": "material-symbols-rounded",
-                "quickSelectKey": "D"
-              },
-              {
-                "type": "command",
-                "data": {
-                  "command": "open -a Ghostty"
-                },
-                "name": "Terminal",
-                "icon": "terminal",
-                "iconTheme": "material-symbols-rounded",
-                "quickSelectKey": "T"
-              },
-              {
-                "type": "uri",
-                "data": {
-                  "uri": "https://github.com"
-                },
-                "name": "GitHub",
-                "icon": "github",
-                "iconTheme": "simple-icons",
-                "quickSelectKey": "G"
-              }
-            ],
+            "children": [],
             "angle": 240
           },
           {
@@ -308,9 +437,9 @@
               {
                 "type": "uri",
                 "data": {
-                  "uri": "https://kennysliding.com"
+                  "uri": "https://kennyslid.ing"
                 },
-                "name": "kennysliding.com",
+                "name": "kennyslid.ing",
                 "icon": "language",
                 "iconTheme": "material-symbols-rounded",
                 "quickSelectKey": "S"
