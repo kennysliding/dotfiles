@@ -1,0 +1,351 @@
+{
+  "version": "2.3.1",
+  "menus": [
+    {
+      "root": {
+        "type": "submenu",
+        "name": "Main Menu",
+        "icon": "steering_wheel_heat",
+        "iconTheme": "material-symbols-rounded",
+        "children": [
+          {
+            "type": "submenu",
+            "name": "Apps",
+            "icon": "apps",
+            "iconTheme": "material-symbols-rounded",
+            "quickSelectKey": "A",
+            "children": [
+              {
+                "type": "command",
+                "data": {
+                  "command": "open -a Slack"
+                },
+                "name": "Slack",
+                "icon": "slack",
+                "iconTheme": "simple-icons",
+                "quickSelectKey": "S"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "open -a Zen"
+                },
+                "name": "Zen",
+                "icon": "language",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "Z"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "open -a TablePro"
+                },
+                "name": "TablePro",
+                "icon": "table_view",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "T"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "open -a \"Visual Studio Code\""
+                },
+                "name": "VS Code",
+                "icon": "code",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "V"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "open -a Ghostty"
+                },
+                "name": "Ghostty",
+                "icon": "terminal",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "G"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "open -a Obsidian"
+                },
+                "name": "Obsidian",
+                "icon": "obsidian",
+                "iconTheme": "simple-icons",
+                "quickSelectKey": "O"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "open -a Raycast"
+                },
+                "name": "Raycast",
+                "icon": "raycast",
+                "iconTheme": "simple-icons",
+                "quickSelectKey": "R"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "open -a Cursor"
+                },
+                "name": "Cursor",
+                "icon": "ads_click",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "C"
+              }
+            ],
+            "angle": 0
+          },
+          {
+            "type": "submenu",
+            "name": "Audio",
+            "icon": "play_circle",
+            "iconTheme": "material-symbols-rounded",
+            "quickSelectKey": "M",
+            "children": [
+              {
+                "type": "command",
+                "data": {
+                  "command": "osascript -e 'tell application \"Spotify\" to playpause'"
+                },
+                "name": "Play / Pause",
+                "icon": "play_pause",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "A"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "osascript -e 'tell application \"Spotify\" to next track'"
+                },
+                "name": "Next Track",
+                "icon": "skip_next",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "N"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "osascript -e 'tell application \"Spotify\" to previous track'"
+                },
+                "name": "Previous Track",
+                "icon": "skip_previous",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "P"
+              }
+            ],
+            "angle": 60
+          },
+          {
+            "type": "submenu",
+            "name": "Files",
+            "icon": "folder_open",
+            "iconTheme": "material-symbols-rounded",
+            "quickSelectKey": "F",
+            "children": [
+              {
+                "type": "command",
+                "data": {
+                  "command": "open ~/Downloads"
+                },
+                "name": "Downloads",
+                "icon": "download",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "D"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "open ~/Desktop"
+                },
+                "name": "Desktop",
+                "icon": "desktop_windows",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "T"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "open ~/Documents"
+                },
+                "name": "Documents",
+                "icon": "description",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "O"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "open ~/Pictures"
+                },
+                "name": "Pictures",
+                "icon": "imagesmode",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "P"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "open $HOME"
+                },
+                "name": "Home",
+                "icon": "home",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "H"
+              }
+            ],
+            "angle": 120
+          },
+          {
+            "type": "submenu",
+            "name": "Code",
+            "icon": "code_blocks",
+            "iconTheme": "material-symbols-rounded",
+            "quickSelectKey": "C",
+            "children": [
+              {
+                "type": "command",
+                "data": {
+                  "command": "open ~/Code"
+                },
+                "name": "Work (Finder)",
+                "icon": "folder_open",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "W"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "open -a \"Visual Studio Code\" ~/Code"
+                },
+                "name": "Work (VS Code)",
+                "icon": "code",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "V"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "open ~/Untitled/kennysliding"
+                },
+                "name": "Personal (Finder)",
+                "icon": "folder_open",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "P"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "open -a \"Visual Studio Code\" ~/Untitled/kennysliding"
+                },
+                "name": "Personal (VS Code)",
+                "icon": "code",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "O"
+              }
+            ],
+            "angle": 180
+          },
+          {
+            "type": "submenu",
+            "name": "Dev",
+            "icon": "settings_applications",
+            "iconTheme": "material-symbols-rounded",
+            "quickSelectKey": "D",
+            "children": [
+              {
+                "type": "command",
+                "data": {
+                  "command": "open -a \"Visual Studio Code\" ~/.local/share/chezmoi"
+                },
+                "name": "Dotfiles",
+                "icon": "settings_applications",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "D"
+              },
+              {
+                "type": "command",
+                "data": {
+                  "command": "open -a Ghostty"
+                },
+                "name": "Terminal",
+                "icon": "terminal",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "T"
+              },
+              {
+                "type": "uri",
+                "data": {
+                  "uri": "https://github.com"
+                },
+                "name": "GitHub",
+                "icon": "github",
+                "iconTheme": "simple-icons",
+                "quickSelectKey": "G"
+              }
+            ],
+            "angle": 240
+          },
+          {
+            "type": "submenu",
+            "name": "Links",
+            "icon": "public",
+            "iconTheme": "material-symbols-rounded",
+            "quickSelectKey": "L",
+            "children": [
+              {
+                "type": "uri",
+                "data": {
+                  "uri": "https://github.com"
+                },
+                "name": "GitHub",
+                "icon": "github",
+                "iconTheme": "simple-icons",
+                "quickSelectKey": "G"
+              },
+              {
+                "type": "uri",
+                "data": {
+                  "uri": "https://kennysliding.com"
+                },
+                "name": "kennysliding.com",
+                "icon": "language",
+                "iconTheme": "material-symbols-rounded",
+                "quickSelectKey": "S"
+              },
+              {
+                "type": "uri",
+                "data": {
+                  "uri": "https://mail.google.com"
+                },
+                "name": "Gmail",
+                "icon": "gmail",
+                "iconTheme": "simple-icons",
+                "quickSelectKey": "M"
+              }
+            ],
+            "angle": 300
+          }
+        ]
+      },
+      "shortcut": "F20",
+      "shortcutID": "main-menu",
+      "centered": false,
+      "anchored": false,
+      "hoverMode": false,
+      "tags": []
+    }
+  ],
+  "collections": [
+    {
+      "name": "Favorites",
+      "icon": "favorite",
+      "iconTheme": "material-symbols-rounded",
+      "tags": [
+        "favs"
+      ]
+    }
+  ]
+}
