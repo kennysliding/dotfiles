@@ -1,17 +1,17 @@
 # Agent memory setup
 
-This machine uses two tools plus Obsidian:
+Current stack:
 
-- **Beacon** — captures agent sessions across Claude Code, Codex, Cursor, OpenCode, VS Code, Antigravity, Copilot CLI and more. Raw JSONL stays local.
-- **Basic Memory** — MCP server over the Obsidian vault; agents search/read/write notes.
-- **Obsidian** — tasks, handoffs, daily notes, dashboards.
+- **Beacon** — active. Captures agent sessions across Claude Code, Codex, Cursor, OpenCode, VS Code, Antigravity, Copilot CLI and more. Raw JSONL stays local. MCP tools: `search_activity`, `summarize_activity`, `get_activity_event`, etc.
+- **Obsidian** — tasks, handoffs, daily notes, dashboards. Agents read/write the vault directly via file tools and the protocol.
+- **Basic Memory** — installed but **not indexed against the live vault**. Its indexer rewrites YAML (`permalink`, nulls, list style) even with `ensure_frontmatter_on_sync=false`, which is too destructive for hand-formatted notes. Revisit when it can index without mutating files.
 
 ## Paths
 
 - Vault: `~/Vaults/main` → `~/Untitled/kennysliding/obsidian-vaults`
 - Protocol: `~/.config/agent-memory/PROTOCOL.md`
 - Beacon data: `~/.beacon/`
-- Basic Memory index: `~/.basic-memory/`
+- Basic Memory index: `~/.basic-memory/` (optional; not used on the live vault)
 
 ## New machine
 
@@ -19,10 +19,13 @@ This machine uses two tools plus Obsidian:
 2. Restore the age key to `~/.config/chezmoi/key.txt` (backed up in Bitwarden/offline).
 3. `git clone git@github.com:kennysliding/obsidian-vaults.git ~/Untitled/kennysliding/obsidian-vaults`
 4. `mkdir -p ~/Vaults && ln -sfn ~/Untitled/kennysliding/obsidian-vaults ~/Vaults/main`
-5. `basic-memory project add vault ~/Vaults/main`
-6. `beacon endpoint install` — choose **Local**, not Cloud.
-7. `basic-memory doctor && beacon traces`
+5. `beacon endpoint install --harness auto --service launchd --no-browser` — Local only; do **not** run `beacon endpoint connect`.
+6. `beacon endpoint status && beacon mcp doctor`
+7. Register Beacon MCP in Claude/Codex if the bootstrap script did not:
+   `claude mcp add beacon -- beacon mcp serve --transport stdio`
 8. Open Obsidian at the vault.
+
+Basic Memory is optional: `uv tool install basic-memory`. Do not `project add` the live vault unless you accept YAML rewrites.
 
 ## Secrets
 

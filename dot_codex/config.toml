@@ -1,0 +1,5 @@
+[mcp_servers]
+
+[mcp_servers.beacon]
+command = "beacon"
+args = ["mcp", "serve", "--transport", "stdio"]

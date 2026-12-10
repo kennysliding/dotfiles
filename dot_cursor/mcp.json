@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "beacon": {
+      "command": "beacon",
+      "args": [
+        "mcp",
+        "serve",
+        "--transport",
+        "stdio"
+      ]
+    }
+  }
+}

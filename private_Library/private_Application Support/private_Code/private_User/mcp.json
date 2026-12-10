@@ -1,0 +1,14 @@
+{
+  "servers": {
+    "beacon": {
+      "type": "stdio",
+      "command": "beacon",
+      "args": [
+        "mcp",
+        "serve",
+        "--transport",
+        "stdio"
+      ]
+    }
+  }
+}
