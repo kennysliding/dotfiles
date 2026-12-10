@@ -13,6 +13,13 @@ Current stack:
 - Beacon data: `~/.beacon/`
 - Basic Memory index: `~/.basic-memory/` (optional; not used on the live vault)
 
+## Vault access
+
+- **Claude Code:** `permissions.additionalDirectories` includes `~/Vaults/main` (the `52-claude-vault` script adds it). Verified with `claude -p` reading `task.md` + `handoff.md`.
+- **OpenCode:** absolute paths work; the protocol points at `~/Vaults/main`.
+- **Codex / Cursor / Antigravity / VS Code:** open the vault folder as an additional workspace, or use absolute paths. Claude's `--add-dir` equivalent may be needed.
+- **Beacon MCP:** `search_activity` / `get_activity_event` for episodic recall.
+
 ## New machine
 
 1. `chezmoi init --apply https://github.com/kennysliding/dotfiles.git`

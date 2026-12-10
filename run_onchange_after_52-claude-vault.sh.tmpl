@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Allow Claude Code to read the Obsidian vault by default.
+set -euo pipefail
+
+if ! command -v jq >/dev/null 2>&1; then
+  exit 0
+fi
+
+f="$HOME/.claude/settings.json"
+[ -f "$f" ] || printf '{}\n' > "$f"
+
+tmp="$(mktemp)"
+jq --arg d "$HOME/Vaults/main" '
+  .permissions.additionalDirectories =
+    (((.permissions.additionalDirectories // []) + [$d]) | unique)
+' "$f" > "$tmp"
+mv "$tmp" "$f"
+echo "Claude Code: added $HOME/Vaults/main to additionalDirectories"
