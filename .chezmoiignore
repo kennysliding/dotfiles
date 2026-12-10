@@ -17,3 +17,6 @@ Library/Application Support/kando/sound-themes/\*\*
 # macOS Finder metadata
 
 \*\*/.DS_Store
+
+# Repo docs, not applied to $HOME
+AGENT-MEMORY.md

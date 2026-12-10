@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Register the local MCP servers with harnesses that support CLI registration.
+# JSON-managed harnesses (Cursor, Antigravity, VS Code) are configured separately.
+set -euo pipefail
+
+if command -v claude >/dev/null 2>&1; then
+  claude mcp add basic-memory -- basic-memory mcp >/dev/null 2>&1 || true
+  claude mcp add beacon -- beacon mcp serve >/dev/null 2>&1 || true
+fi
+
+if command -v codex >/dev/null 2>&1; then
+  codex mcp add basic-memory -- basic-memory mcp >/dev/null 2>&1 || true
+  codex mcp add beacon -- beacon mcp serve >/dev/null 2>&1 || true
+fi
+
+echo "MCP registration attempted for claude/codex."

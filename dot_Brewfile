@@ -30,3 +30,13 @@ cask "karabiner-elements"
 cask "netbirdio/tap/netbird-ui"
 cask "motrix-next"
 cask "kando"
+
+# Agent memory & knowledge
+tap "asymptote-labs/tap"
+brew "chezmoi"
+brew "restic"
+brew "uv"
+brew "git-filter-repo"
+brew "beacon"
+cask "obsidian"
+cask "font-jetbrains-mono"

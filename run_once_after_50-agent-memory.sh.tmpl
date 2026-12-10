@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Agent memory tooling: Basic Memory + Beacon.
+# Idempotent; safe to re-run.
+set -euo pipefail
+
+if ! command -v uv >/dev/null 2>&1; then
+  brew install uv
+fi
+
+if ! command -v basic-memory >/dev/null 2>&1; then
+  uv tool install basic-memory
+fi
+
+if ! command -v beacon >/dev/null 2>&1; then
+  brew tap asymptote-labs/tap
+  brew install beacon
+fi
+
+# Beacon endpoint install is interactive on purpose (choose Local, not Cloud).
+if ! beacon endpoint status >/dev/null 2>&1; then
+  echo "Beacon installed. Run: beacon endpoint install   (choose Local, not Cloud)"
+fi
+
+echo "Agent memory tools ready."
