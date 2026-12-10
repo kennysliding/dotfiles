@@ -24,6 +24,14 @@ This machine uses two tools plus Obsidian:
 7. `basic-memory doctor && beacon traces`
 8. Open Obsidian at the vault.
 
+## Secrets
+
+This repo is **public**. Do not commit tokens or keys.
+
+- `~/.config/litellm.env` (chmod 600) holds local-only exports; `.zshrc` sources it.
+- `~/.config/chezmoi/key.txt` is the age identity — back it up in Bitwarden/offline.
+- If a key ever lands in git: **rotate it first**, then purge history and force-push.
+
 ## Notes
 
 - Do not put secrets in the vault or in this public repo. Use age/Keychain/Bitwarden.
