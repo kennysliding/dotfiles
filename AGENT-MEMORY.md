@@ -34,6 +34,29 @@ Current stack:
 
 Basic Memory is optional: `uv tool install basic-memory`. Do not `project add` the live vault unless you accept YAML rewrites.
 
+## R2 archive
+
+- Bucket: **`agent-traces`** (Cloudflare R2, personal account).
+- Job: `dev.kenny.agent-archive` — daily at **03:30**, runs `~/.local/bin/agent-archive.sh`.
+- Snapshot: age-encrypted tar of `~/.beacon`, `~/.claude/projects`, `~/.claude/settings.json`, `~/.config/agent-memory`, `~/.config/litellm.env`, and the vault.
+- Local copies: `~/Archives/agent-traces` (14 days). R2 keeps everything.
+- Log: `~/.local/state/agent-archive.log`.
+- **Token:** create a long-lived Cloudflare API token with **Account → Workers R2 Storage → Edit**, then put it in `~/.config/agent-archive/r2.env` as:
+  ```bash
+  export CLOUDFLARE_API_TOKEN="..."
+  ```
+  The wrangler OAuth token expires in about an hour and is only a manual-run fallback.
+- Restore:
+  ```bash
+  export CLOUDFLARE_API_TOKEN="..."
+  wrangler r2 object get agent-traces/2026/12/agent-archive-YYYYMMDD-HHMMSS.tar.gz.age \
+    --file /tmp/agent.age --remote
+  age -d -i ~/.config/chezmoi/key.txt -o /tmp/agent.tar.gz /tmp/agent.age
+  tar -xzf /tmp/agent.tar.gz -C $HOME
+  ```
+- Trigger a test after adding the token:
+  `launchctl kickstart -k gui/$(id -u)/dev.kenny.agent-archive`
+
 ## Secrets
 
 This repo is **public**. Do not commit tokens or keys.
