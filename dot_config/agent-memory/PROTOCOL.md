@@ -9,11 +9,12 @@
 ## Before starting work
 
 1. Read the active task's `task.md` and `handoff.md`.
-2. Set `agent:` in `task.md` to your harness (claude, opencode, codex, cursor, antigravity) and `status: doing`.
-3. Read the relevant project and `06-memory/` notes for context.
-4. If you need exact history, query Beacon traces (or ask the user).
-5. One task per session. If work separates, create a child task folder; do not mix contexts.
-6. Multiple tasks may be `doing` at once, each in its own session/agent. Never mix two tasks in one session.
+2. If `brief_status: seed`, expand the brief first: use the title, repo and chat context; ask at most 3 clarifying questions; fill `Outcome`, `Context`, `Acceptance criteria`; set `brief_status: ready`.
+3. Set `agent:` in `task.md` to your harness (claude, opencode, codex, cursor, antigravity) and `status: doing`.
+4. Read the relevant project and `06-memory/` notes for context.
+5. If you need exact history, query Beacon traces (or ask the user).
+6. One task per session. If work separates, create a child task folder; do not mix contexts.
+7. Multiple tasks may be `doing` at once, each in its own session/agent. Never mix two tasks in one session.
 
 ## Before pausing or ending
 
@@ -29,3 +30,4 @@
 - Vault path: `~/Vaults/main` (symlink to the real vault).
 - Generated files are collector-owned; do not overwrite their generated regions.
 - If a session is not tied to a task, put notes in `00-inbox/agent/`.
+- If the user starts work in chat without a task note, create a seed task folder from `_templates/task.md` + `_templates/handoff.md`, then expand the brief.
