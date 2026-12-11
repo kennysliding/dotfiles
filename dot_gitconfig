@@ -23,6 +23,8 @@
 	gpgsign = true
 [includeIf "gitdir:~/Untitled/kennysliding/"]
   path = ~/.gitconfig-kennysliding
+[includeIf "gitdir:~/Archives/agent-logs/"]
+  path = ~/.gitconfig-kennysliding
 [includeIf "gitdir:~/.local/share/chezmoi/"]
   path = ~/.gitconfig-kennysliding
 [includeIf "gitdir:~/Code/"]

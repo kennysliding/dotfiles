@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Run the Beacon -> agent-logs sync (launchd or manual).
+set -euo pipefail
+export PATH="$HOME/.local/share/mise/shims:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+exec /usr/bin/python3 "$HOME/.local/bin/agent_logs_sync.py" "$@"
