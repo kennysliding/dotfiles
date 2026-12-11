@@ -3,15 +3,17 @@
 ## Layers
 
 - **Raw history / archive:** Beacon (local JSONL). Use `beacon traces` or Beacon MCP when available.
-- **Semantic memory:** Basic Memory over the Obsidian vault.
+- **Semantic memory:** Obsidian notes (tasks, handoffs, projects, memory). Basic Memory is installed but not indexed against the live vault.
 - **Task state:** Obsidian `02-tasks/<task>/task.md` + `handoff.md`.
 
 ## Before starting work
 
 1. Read the active task's `task.md` and `handoff.md`.
-2. Search Basic Memory for project, task, and decision context.
-3. If you need exact history, query Beacon traces (or ask the user).
-4. One task per session. If work separates, create a child task folder; do not mix contexts.
+2. Set `agent:` in `task.md` to your harness (claude, opencode, codex, cursor, antigravity) and `status: doing`.
+3. Read the relevant project and `06-memory/` notes for context.
+4. If you need exact history, query Beacon traces (or ask the user).
+5. One task per session. If work separates, create a child task folder; do not mix contexts.
+6. Multiple tasks may be `doing` at once, each in its own session/agent. Never mix two tasks in one session.
 
 ## Before pausing or ending
 
