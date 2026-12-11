@@ -9,7 +9,7 @@
 ## Before starting work
 
 1. Read the active task's `task.md` and `handoff.md`.
-2. If `brief_status: seed`, expand the brief first: use the title, repo and chat context; ask at most 3 clarifying questions; fill `Outcome`, `Context`, `Acceptance criteria`; set `brief_status: ready`.
+2. If `brief_status: seed`, expand the brief first: use the title, `## Quick description`, repo and chat context; ask at most 3 clarifying questions; fill `Outcome`, `Context`, `Acceptance criteria`; set `brief_status: ready`.
 3. Set `agent:` in `task.md` to your harness (claude, opencode, codex, cursor, antigravity) and `status: doing`.
 4. Read the relevant project and `06-memory/` notes for context.
 5. If you need exact history, query Beacon traces (or ask the user).
