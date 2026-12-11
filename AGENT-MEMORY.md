@@ -4,14 +4,13 @@ Current stack:
 
 - **Beacon** — active. Captures agent sessions across Claude Code, Codex, Cursor, OpenCode, VS Code, Antigravity, Copilot CLI and more. Raw JSONL stays local. MCP tools: `search_activity`, `summarize_activity`, `get_activity_event`, etc.
 - **Obsidian** — tasks, handoffs, daily notes, dashboards. Agents read/write the vault directly via file tools and the protocol.
-- **Basic Memory** — installed but **not indexed against the live vault**. Its indexer rewrites YAML (`permalink`, nulls, list style) even with `ensure_frontmatter_on_sync=false`, which is too destructive for hand-formatted notes. Revisit when it can index without mutating files.
+- **No semantic MCP** — Basic Memory was tested and removed: its indexer rewrites YAML. Agents read vault files directly.
 
 ## Paths
 
 - Vault: `~/Vaults/main` → `~/Untitled/kennysliding/obsidian-vaults`
 - Protocol: `~/.config/agent-memory/PROTOCOL.md`
 - Beacon data: `~/.beacon/`
-- Basic Memory index: `~/.basic-memory/` (optional; not used on the live vault)
 
 ## Vault access
 
@@ -31,8 +30,6 @@ Current stack:
 7. Register Beacon MCP in Claude/Codex if the bootstrap script did not:
    `claude mcp add beacon -- beacon mcp serve --transport stdio`
 8. Open Obsidian at the vault.
-
-Basic Memory is optional: `uv tool install basic-memory`. Do not `project add` the live vault unless you accept YAML rewrites.
 
 ## R2 archive
 

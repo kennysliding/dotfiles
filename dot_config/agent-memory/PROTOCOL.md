@@ -3,7 +3,7 @@
 ## Layers
 
 - **Raw history / archive:** Beacon (local JSONL). Use `beacon traces` or Beacon MCP when available.
-- **Semantic memory:** Obsidian notes (tasks, handoffs, projects, memory). Basic Memory is installed but not indexed against the live vault.
+- **Semantic memory:** Obsidian notes (tasks, handoffs, projects, memory). No semantic MCP; agents read files directly.
 - **Task state:** Obsidian `02-tasks/<task>/task.md` + `handoff.md`.
 
 ## Before starting work
