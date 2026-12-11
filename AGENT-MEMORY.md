@@ -25,11 +25,12 @@ Current stack:
 2. Restore the age key to `~/.config/chezmoi/key.txt` (backed up in Bitwarden/offline).
 3. `git clone git@github.com:kennysliding/obsidian-vaults.git ~/Untitled/kennysliding/obsidian-vaults`
 4. `mkdir -p ~/Vaults && ln -sfn ~/Untitled/kennysliding/obsidian-vaults ~/Vaults/main`
-5. `beacon endpoint install --harness auto --service launchd --no-browser` — Local only; do **not** run `beacon endpoint connect`.
-6. `beacon endpoint status && beacon mcp doctor`
-7. Register Beacon MCP in Claude/Codex if the bootstrap script did not:
+5. Clone the raw log archive: `git clone git@github.com:kennysliding/agent-logs.git ~/Archives/agent-logs`
+6. `beacon endpoint install --harness auto --service launchd --no-browser` — Local only; do **not** run `beacon endpoint connect`.
+7. `beacon endpoint status && beacon mcp doctor`
+8. Register Beacon MCP in Claude/Codex if the bootstrap script did not:
    `claude mcp add beacon -- beacon mcp serve --transport stdio`
-8. Open Obsidian at the vault.
+9. Open Obsidian at the vault.
 
 ## R2 archive
 
@@ -53,6 +54,23 @@ Current stack:
   ```
 - Trigger a test after adding the token:
   `launchctl kickstart -k gui/$(id -u)/dev.kenny.agent-archive`
+
+## Raw log archive (`agent-logs`)
+
+- **Repo:** private `https://github.com/kennysliding/agent-logs`, cloned at `~/Archives/agent-logs`.
+- **Job:** `dev.kenny.agent-logs` — daily at **04:10**, runs `~/.local/bin/agent-logs-sync`.
+- **What it stores:** `~/.beacon` runtime/inventory logs, per-harness logs, Beacon state/config.
+- **Format:** each file is gzipped and age-encrypted, then stored content-addressed by plaintext sha256 (`objects/<xx>/<sha256>.gz.age`). `manifest.jsonl` maps hashes to source paths and sizes.
+- **Index:** the job also regenerates `07-agent-log/beacon-index.md` in the vault.
+- **Log:** `~/.local/state/agent-logs-sync.log`.
+- **Restore one file:**
+  ```bash
+  cd ~/Archives/agent-logs
+  obj="$(jq -r 'select(.sources[]? | contains("runtime.jsonl.3")) | .stored' manifest.jsonl | head -1)"
+  age -d -i ~/.config/chezmoi/key.txt "$obj" | gunzip > /tmp/runtime.jsonl
+  ```
+- **Signing:** `~/.gitconfig` includes `~/.gitconfig-kennysliding` for `~/Archives/agent-logs/` so commits are signed with `~/.ssh/kennysliding`.
+- **Why separate from the vault:** raw logs are large, churn constantly, and contain secrets/client data. The vault keeps notes and summaries; `agent-logs` keeps the encrypted raw record.
 
 ## Secrets
 
