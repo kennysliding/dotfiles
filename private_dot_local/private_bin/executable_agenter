@@ -1,0 +1,442 @@
+#!/usr/bin/env python3
+"""agenter - list and resume Claude Code, OpenCode and Antigravity sessions.
+
+Reads each agent's native session store (no Patchbay involved):
+
+  claude       ~/.claude/projects/*/<session-id>.jsonl
+  opencode     ~/.local/share/opencode/opencode.db  (session_v2 table)
+  antigravity  ~/.gemini/antigravity-cli/conversations/<session-id>.db
+
+Usage:
+  agenter                 fzf picker, resume the selected session
+  agenter --here          picker limited to sessions in the current directory
+  agenter --print         print the resume command instead of running it
+  agenter list            plain table
+  agenter list --json     machine-readable index
+  agenter list --agent X  filter: claude | opencode | antigravity
+  agenter resume AGENT ID resume one session by id
+"""
+
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import os
+import re
+import shutil
+import sqlite3
+import subprocess
+import sys
+import time
+
+HOME = os.path.expanduser("~")
+CLAUDE_DIR = os.path.join(HOME, ".claude", "projects")
+OPENCODE_DB = os.path.join(HOME, ".local", "share", "opencode", "opencode.db")
+ANTIGRAVITY_DIR = os.path.join(HOME, ".gemini", "antigravity-cli", "conversations")
+
+AGENTS = ("claude", "opencode", "antigravity")
+
+PRINTABLE = re.compile(rb"[\x20-\x7e]{24,}")
+NOISE = re.compile(
+    r"^(?:[0-9a-f]{16,}|\$?ses_|b [0-9a-f]{16,}|application/|!application/|file:///)"
+)
+STARTERS = (
+    "can|could|would|should|i|what|why|how|where|when|who|please|help|let|make|"
+    "add|fix|show|check|review|read|update|create|write|explain|find|the|is|are|"
+    "do|does|need|want|take|look|test|run|build|install|remove|use|there|this"
+)
+
+
+def warn(msg: str) -> None:
+    print(f"agenter: {msg}", file=sys.stderr)
+
+
+def clip(text: str, width: int = 90) -> str:
+    text = " ".join(str(text).split())
+    return text if len(text) <= width else text[: width - 1] + "…"
+
+
+def path_label(path: str) -> str:
+    if not path:
+        return "?"
+    path = path.rstrip("/")
+    if path == HOME:
+        return "~"
+    if path.startswith(HOME + "/"):
+        return "~/" + os.path.relpath(path, HOME)
+    return path
+
+
+# --------------------------------------------------------------------------- #
+# session discovery
+# --------------------------------------------------------------------------- #
+
+
+def first_json_line(fp) -> dict:
+    for line in fp:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            return json.loads(line)
+        except json.JSONDecodeError:
+            return {}
+    return {}
+
+
+def read_claude_sessions() -> list[dict]:
+    out: list[dict] = []
+    for path in glob.glob(os.path.join(CLAUDE_DIR, "*", "*.jsonl")):
+        sid = os.path.basename(path)[: -len(".jsonl")]
+        if not re.fullmatch(r"[0-9a-f-]{36}", sid):
+            continue
+        cwd = ""
+        title = ""
+        try:
+            with open(path, "r", errors="replace") as fp:
+                for line in fp:
+                    try:
+                        rec = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    if not cwd and isinstance(rec.get("cwd"), str):
+                        cwd = rec["cwd"]
+                    if not title and rec.get("type") == "user":
+                        msg = rec.get("message") or {}
+                        content = msg.get("content")
+                        text = ""
+                        if isinstance(content, str):
+                            text = content
+                        elif isinstance(content, list):
+                            for part in content:
+                                if isinstance(part, dict) and part.get("type") == "text":
+                                    text += part.get("text", "")
+                        text = text.strip()
+                        if text and not text.startswith("<") and not text.startswith("Caveat:"):
+                            title = text
+                    if cwd and title:
+                        break
+        except OSError:
+            continue
+        if not cwd:
+            # fall back to the encoded directory name: -Users-foo-bar
+            enc = os.path.basename(os.path.dirname(path))
+            cwd = "/" + enc.lstrip("-").replace("-", "/") if enc.startswith("-") else ""
+        out.append(
+            {
+                "agent": "claude",
+                "id": sid,
+                "cwd": cwd,
+                "title": clip(title) if title else "(no title)",
+                "updated": int(os.path.getmtime(path) * 1000),
+                "resume": ["claude", "--resume", sid],
+            }
+        )
+    return out
+
+
+def read_opencode_sessions() -> list[dict]:
+    if not os.path.exists(OPENCODE_DB):
+        return []
+    out: list[dict] = []
+    try:
+        uri = f"file:{OPENCODE_DB}?mode=ro"
+        con = sqlite3.connect(uri, uri=True, timeout=5)
+        rows = con.execute(
+            "select id, title, directory, time_updated, time_archived "
+            "from session_v2 order by time_updated desc"
+        ).fetchall()
+        con.close()
+    except sqlite3.Error as exc:
+        warn(f"cannot read opencode db: {exc}")
+        return []
+    for sid, title, directory, updated, archived in rows:
+        if archived:
+            continue
+        out.append(
+            {
+                "agent": "opencode",
+                "id": sid,
+                "cwd": directory or "",
+                "title": clip(title) if title else "(no title)",
+                "updated": int(updated or 0),
+                "resume": ["opencode", "-s", sid],
+            }
+        )
+    return out
+
+
+def clean_title(text: str) -> str:
+    """Strip protobuf length prefixes that get glued onto the first prompt."""
+    text = text.strip()
+    match = re.search(rf"({STARTERS})", text[:10], re.IGNORECASE)
+    if match:
+        prefix = text[: match.start()]
+        if len(prefix) <= 2 and " " not in prefix:
+            text = text[match.start():]
+    text = re.sub(r"^[^A-Za-z]+", "", text)
+    text = re.sub(r"(?<=[.?!])\d+$", "", text)
+    return text.strip()
+
+
+def sanitize_path(raw: str) -> str:
+    match = re.match(r"[A-Za-z0-9._~/+-]*", raw)
+    return (match.group(0) if match else "").rstrip("/")
+
+
+def antigravity_meta(path: str) -> tuple[str, int, str]:
+    """Return (cwd, step_count, title) for an antigravity conversation db."""
+    cwd, steps, title = "", 0, ""
+    try:
+        con = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=5)
+        blob = con.execute("select data from trajectory_metadata_blob").fetchone()
+        if blob and blob[0]:
+            text = blob[0].decode("utf-8", "replace")
+            match = re.search(r"file://(\S+)", text)
+            if match:
+                cwd = sanitize_path(match.group(1))
+        steps = con.execute("select count(*) from steps").fetchone()[0]
+        if steps:
+            title = ""
+            for (_idx, _type, payload) in con.execute(
+                "select idx, step_type, step_payload from steps order by idx limit 6"
+            ):
+                if not payload:
+                    continue
+                for raw in PRINTABLE.findall(payload):
+                    text = raw.decode("ascii", "replace")
+                    if NOISE.match(text) or " " not in text.strip():
+                        continue
+                    if text.count("\\") > len(text) // 6:
+                        continue
+                    cleaned = clean_title(text)
+                    if len(cleaned) >= 12 and cleaned.count(" ") >= 2:
+                        title = cleaned
+                        break
+                if title:
+                    break
+        con.close()
+    except sqlite3.Error as exc:
+        warn(f"cannot read {os.path.basename(path)}: {exc}")
+    return cwd, steps, title
+
+
+def read_antigravity_sessions() -> list[dict]:
+    out: list[dict] = []
+    for path in glob.glob(os.path.join(ANTIGRAVITY_DIR, "*.db")):
+        sid = os.path.basename(path)[: -len(".db")]
+        if not re.fullmatch(r"[0-9a-f-]{36}", sid):
+            continue
+        cwd, steps, title = antigravity_meta(path)
+        if steps == 0:
+            continue
+        out.append(
+            {
+                "agent": "antigravity",
+                "id": sid,
+                "cwd": cwd,
+                "title": clip(title) if title else "(no title)",
+                "updated": int(os.path.getmtime(path) * 1000),
+                "steps": steps,
+                "resume": ["antigravity", "--conversation", sid],
+            }
+        )
+    return out
+
+
+READERS = {
+    "claude": read_claude_sessions,
+    "opencode": read_opencode_sessions,
+    "antigravity": read_antigravity_sessions,
+}
+
+
+def all_sessions(agents: tuple[str, ...] = AGENTS) -> list[dict]:
+    sessions: list[dict] = []
+    for agent in agents:
+        reader = READERS.get(agent)
+        if reader:
+            sessions.extend(reader())
+    sessions.sort(key=lambda s: s.get("updated") or 0, reverse=True)
+    return sessions
+
+
+# --------------------------------------------------------------------------- #
+# rendering
+# --------------------------------------------------------------------------- #
+
+
+def when(ms: int) -> str:
+    if not ms:
+        return "??????????"
+    return time.strftime("%Y-%m-%d %H:%M", time.localtime(ms / 1000))
+
+
+def row_fields(s: dict) -> list[str]:
+    return [
+        when(s.get("updated") or 0),
+        s["agent"],
+        path_label(s["cwd"]),
+        s["title"].replace("\t", " "),
+        s["id"],
+    ]
+
+
+def cmd_list(args) -> int:
+    agents = (args.agent,) if args.agent else AGENTS
+    sessions = all_sessions(agents)
+    if args.here:
+        here = os.getcwd()
+        sessions = [s for s in sessions if s["cwd"] == here]
+    if args.json:
+        print(json.dumps(sessions, indent=2))
+        return 0
+    if not sessions:
+        warn("no sessions found")
+        return 1
+    rows = [row_fields(s) for s in sessions]
+    widths = [max(len(r[i]) for r in rows) for i in range(3)]
+    for fields in rows:
+        print(
+            f"{fields[0]}  {fields[1]:<{widths[1]}}  {fields[2]:<{widths[2]}}  {fields[3]}"
+        )
+    print(f"\n{len(sessions)} sessions", file=sys.stderr)
+    return 0
+
+
+def cmd_resume(args) -> int:
+    sessions = all_sessions()
+    sid = args.id
+    session = next((s for s in sessions if s["id"] == sid), None)
+    if session is None:
+        matches = [s for s in sessions if s["id"].startswith(sid)]
+        if len(matches) == 1:
+            session = matches[0]
+        elif len(matches) > 1:
+            warn(f"ambiguous session id prefix {sid!r}: {len(matches)} matches")
+            return 1
+    if session is None:
+        warn(f"unknown session id: {sid}")
+        return 1
+    return launch(session, dry_run=args.print)
+
+
+def launch(session: dict, dry_run: bool = False) -> int:
+    argv = session["resume"]
+    cwd = session["cwd"] or HOME
+    if not os.path.isdir(cwd):
+        warn(f"{path_label(cwd)} no longer exists, starting in {path_label(HOME)}")
+        cwd = HOME
+    if dry_run:
+        print(f"cd {json.dumps(cwd)} && {' '.join(argv)}")
+        return 0
+    if not shutil.which(argv[0]):
+        warn(f"{argv[0]} is not on PATH")
+        return 1
+    os.chdir(cwd)
+    os.execvp(argv[0], argv)
+    return 1  # unreachable
+
+
+def cmd_pick(args) -> int:
+    if not shutil.which("fzf"):
+        warn("fzf not found; falling back to 'list'")
+        return cmd_list(args)
+    agents = (args.agent,) if args.agent else AGENTS
+    sessions = all_sessions(agents)
+    if args.here:
+        here = os.getcwd()
+        sessions = [s for s in sessions if s["cwd"] == here]
+    if not sessions:
+        warn("no sessions found")
+        return 1
+    lines = ["\t".join(row_fields(s)) for s in sessions]
+    header = "\n".join(
+        [
+            "enter  resume the selected session",
+            "ctrl-/ toggle preview   esc  cancel",
+            f"{len(sessions)} sessions across {', '.join(agents)}",
+        ]
+    )
+    proc = subprocess.run(
+        [
+            "fzf",
+            "--delimiter=\t",
+            "--with-nth=1,2,3,4",
+            "--nth=1,2,3,4",
+            "--layout=reverse",
+            "--height=90%",
+            "--border=rounded",
+            "--pointer=▶",
+            "--header=" + header,
+            "--header-first",
+            "--prompt=resume ▸ ",
+            "--preview=echo {5}  /  {1}  /  {2}  /  {3}",
+            "--preview-window=down,3,border-top",
+            "--bind=ctrl-/:toggle-preview",
+        ]
+        + (["--query=" + args.query] if args.query else []),
+        input="\n".join(lines),
+        text=True,
+        capture_output=True,
+    )
+    if proc.returncode != 0:
+        return proc.returncode
+    chosen = proc.stdout.rstrip("\n")
+    if not chosen:
+        return 1
+    sid = chosen.split("\t")[-1]
+    session = next((s for s in sessions if s["id"] == sid), None)
+    if not session:
+        warn("could not resolve the selected session")
+        return 1
+    return launch(session, dry_run=args.print)
+
+
+# --------------------------------------------------------------------------- #
+
+
+def main(argv: list[str]) -> int:
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--print", action="store_true", help="print command instead of running")
+    common.add_argument("--here", action="store_true", help="only sessions in this directory")
+    common.add_argument("--agent", choices=AGENTS, help="limit to one agent")
+
+    parser = argparse.ArgumentParser(
+        prog="agenter",
+        parents=[common],
+        description="list and resume agent sessions from the terminal",
+    )
+    sub = parser.add_subparsers(dest="cmd")
+
+    pick = sub.add_parser("pick", parents=[common], help="fzf picker (default)")
+    pick.add_argument("query", nargs="?", default="")
+
+    listing = sub.add_parser("list", parents=[common], help="plain list of sessions")
+    listing.add_argument("--json", action="store_true")
+
+    res = sub.add_parser("resume", parents=[common], help="resume a session by id")
+    res.add_argument("agent", nargs="?", default=None)
+    res.add_argument("id")
+
+    args = parser.parse_args(argv)
+    if not hasattr(args, "query"):
+        args.query = ""
+
+    if args.cmd == "list":
+        return cmd_list(args)
+    if args.cmd == "resume":
+        return cmd_resume(args)
+    if args.cmd == "pick" or args.cmd is None:
+        args.query = getattr(args, "query", "")
+        return cmd_pick(args)
+    parser.print_help()
+    return 1
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except KeyboardInterrupt:
+        sys.exit(130)
